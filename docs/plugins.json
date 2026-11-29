@@ -1,5 +1,5 @@
 {
-  "version": "0.6.9",
+  "version": "0.6.9.1",
   "repo": "praisezu/Vanta",
   "discord": "https://discord.gg/Eh6fSPnznj",
   "plugins": [
@@ -657,6 +657,11 @@
       "name": "Unindent",
       "description": "Removes extra indentation from code blocks you send, so pasted code isn't pushed to the right.",
       "category": "Chat"
+    },
+    {
+      "name": "UserVoiceShow",
+      "description": "Shows a speaker icon next to people who are in a voice channel: in chat, the member list, DMs and profiles. Hover it to see the channel and who's in it, click to open the channel, double-click to join.",
+      "category": "Utility"
     },
     {
       "name": "VantaSwitcher",
