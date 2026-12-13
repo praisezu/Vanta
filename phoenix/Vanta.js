@@ -1,5 +1,5 @@
 // @description Vanta features for Discord Phoenix through Sunbird.
-// @version 0.6.9.1
+// @version 0.7.0
 // @author Vanta
 // @platform desktop
 // @permissions discord, gateway
@@ -538,7 +538,7 @@ function openFeatureGroup(name) {
 function openVantaSettings() {
   openPageHandle?.close();
   openPageHandle = phoenix.ui.openPage({ title: "Vanta Settings", sections: [
-    { type: "text", title: "Vanta for Phoenix", text: "Phoenix edition · Vanta 0.6.9.1\nChoose a group to manage Vanta features." },
+    { type: "text", title: "Vanta for Phoenix", text: "Phoenix edition · Vanta 0.7.0\nChoose a group to manage Vanta features." },
     { type: "buttons", title: "Vanta", buttons: [
       { label: "Plugins", onPress: openPluginsPage },
       { label: "Themes", onPress: openThemesPage },
@@ -574,7 +574,7 @@ function openThemesPage() {
 function openUpdaterPage() {
   openPageHandle?.close();
   openPageHandle = phoenix.ui.openPage({ title: "Vanta Updater", sections: [
-    { type: "text", text: "Sunbird manages Phoenix and compatible plugin updates. For a local Vanta.js install, install the newer Vanta.js file through Settings → Sunbird → Plugins. The Phoenix add-on version is 0.6.9.1." },
+    { type: "text", text: "Sunbird manages Phoenix and compatible plugin updates. For a local Vanta.js install, install the newer Vanta.js file through Settings → Sunbird → Plugins. The Phoenix add-on version is 0.7.0." },
   ] });
 }
 
@@ -591,7 +591,7 @@ function openBackupPage() {
   const backupKeys = ["clearUrls", "extraParams", "textReplace", "replaceRules", "skipCode", "smartPunctuation", "autoCapitalize", "addPeriod", "safeMentions", "blockEveryone", "blockRoles", "suppressEmbeds", "noReplyMention", "silentTyping", "noTrack", "vantablack", "collapseChannels", "hideUpsells", "copyIds", "keywordAlerts", "keywords", "messageLogger", "keepDeleted", "maxLog", "font"];
   const backup = {
     format: "vanta-phoenix-settings-v1",
-    version: "0.6.9.1",
+    version: "0.7.0",
     settings: Object.fromEntries(backupKeys.map(key => [key, settings[key]])),
   };
   openPageHandle?.close();
