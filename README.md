@@ -10,6 +10,13 @@
 A Discord client mod in the spirit of Vencord, written in TypeScript. It has built-in plugins,
 themes, a settings section inside Discord, and a way to import plugins from a file or a link.
 
+**Discord Phoenix:** Phoenix is a native client and cannot load Vanta's Electron injection. Use
+`phoenix/Vanta.js` from a Vanta release or this repository. The
+[`Phoenix edition`](phoenix/README.md) runs through Sunbird and ports Vanta features to Phoenix.
+It currently includes ClearURLs, TextReplace, SmartPunctuation, AutoCapitalize, SafeMentions,
+SuppressEmbeds, NoReplyMention, SilentTyping, NoTrack (Discord analytics endpoints), and
+Vantablack; the rest of Vanta still needs Phoenix-specific ports.
+
 ## Install
 
 Download **`VantaInstaller.exe`** from the [latest release](https://github.com/praisezu/Vanta/releases/latest)

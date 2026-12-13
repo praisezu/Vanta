@@ -1,4 +1,4 @@
-// Packs a release archive: release/vanta.tar.gz with dist/*.js, themes/, package.json, LICENSE.
+// Packs a release archive: release/vanta.tar.gz with dist/*.js, themes/, phoenix/, package.json, LICENSE.
 // This is what the installer and the in-app updater download from GitHub Releases.
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname, relative } from "node:path";
@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const want = ["dist/main.js", "dist/preload.js", "dist/renderer.js", "package.json", "LICENSE"];
+const want = ["dist/main.js", "dist/preload.js", "dist/renderer.js", "package.json", "LICENSE", "phoenix/Vanta.js", "phoenix/README.md"];
 const themesDir = join(root, "themes");
 if (existsSync(themesDir)) for (const f of readdirSync(themesDir)) if (f.endsWith(".css")) want.push("themes/" + f);
 
