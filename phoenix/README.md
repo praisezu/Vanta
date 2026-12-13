@@ -23,5 +23,19 @@ Vanta requests the Discord API interception permission because some features adj
 - **SilentTyping** — blocks typing indicator requests.
 - **NoTrack** — blocks Discord's `science` and `metrics` analytics endpoints.
 - **Vantablack** — applies Vanta's near-black and violet palette.
+- **ChannelSidebarCollapse** — collapses Phoenix's channel sidebar.
+- **HideNitroUpsells** — hides Nitro, Shop, and Quests rows.
+- **CopyIds** — adds copy-ID actions to message, user, channel, and server menus.
+- **CopyMessageLink** — adds a message-menu action for jump links.
+- **ViewRaw** — opens a native sheet with raw message data and a copy action.
+- **ViewFullImages** — enables copy and save actions in Phoenix's avatar viewer.
+- **Hide request counts** — hides friend-request and message-request counts while leaving requests visible.
+- **KeywordAlerts** — notifies when another user sends a message containing a configured phrase.
+- **MessageLogger** — logs edited and deleted messages locally, with an optional deleted-message hold and an in-app log page.
+- **CustomFont** — selects Phoenix's Discord, system, or imported font.
 
-This is the start of the Phoenix port, not the full Vanta feature set. Features that depend on Electron, Discord's web page, React, or Webpack need Phoenix-specific implementations before they can run here. The current port does not include Vanta's Electron settings, plugin store, imported Vanta plugins, or every built-in plugin.
+## Vanta settings entry
+
+The Phoenix edition adds **Vanta Settings** to the server-list sidebar and a shortcut beside the account controls. Its native pages cover Vanta, Plugins, Themes, Updater, Plugin Store, Backup & Restore, Message Search, and Message Log, with Privacy, Chat, Appearance, and Utility feature groups. Sunbird also provides the plugin's own settings page for multiline rules and detailed options.
+
+This is an ongoing Phoenix port, not full feature parity yet. Features that depend on Electron, Discord's web page, React, or Webpack need Phoenix-specific implementations before they can run here. The Plugin Store page explains this distinction; Vanta's Electron plugins cannot be imported unchanged.

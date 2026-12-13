@@ -15,7 +15,10 @@ themes, a settings section inside Discord, and a way to import plugins from a fi
 [`Phoenix edition`](phoenix/README.md) runs through Sunbird and ports Vanta features to Phoenix.
 It currently includes ClearURLs, TextReplace, SmartPunctuation, AutoCapitalize, SafeMentions,
 SuppressEmbeds, NoReplyMention, SilentTyping, NoTrack (Discord analytics endpoints), and
-Vantablack; the rest of Vanta still needs Phoenix-specific ports.
+Vantablack, ChannelSidebarCollapse, HideNitroUpsells, CopyIds, CopyMessageLink, ViewRaw,
+ViewFullImages, hide-request-count options, KeywordAlerts, MessageLogger, and CustomFont. It also
+adds Vanta Settings pages to Phoenix's sidebar; remaining Vanta features still need Phoenix-specific
+ports.
 
 ## Install
 
