@@ -34,6 +34,11 @@
       "category": "Chat"
     },
     {
+      "name": "AutoTranslate",
+      "description": "Automatically shows English translations below messages. Message text is sent to Google Translate to detect and translate its language.",
+      "category": "Chat"
+    },
+    {
       "name": "BetterTitle",
       "description": "Cleaner window title: drops the \"Discord |\" prefix and can show your unread count first.",
       "category": "Utility"
