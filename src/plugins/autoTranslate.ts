@@ -17,8 +17,17 @@ export default definePlugin({
         const cache = new Map<string, Translation>();
         const pending = new Map<HTMLElement, string>();
         const style = managedStyle("vanta-auto-translate");
-        style.set(`.vanta-auto-translation { margin: 4px 0; padding: 6px 10px; border-radius: 6px; border-left: 2px solid #8b5cf6; background: color-mix(in srgb, #8b5cf6 8%, transparent); white-space: pre-wrap; overflow-wrap: anywhere; }
-.vanta-auto-translation small { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; color: var(--text-muted); }`);
+        style.set(`.vanta-auto-translation {
+  margin: 6px 0; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid #7659bc !important; border-left: 3px solid #ad91ff !important;
+  background: #211936 !important; color: #f6f2ff !important;
+  color-scheme: dark; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.vanta-auto-translation small {
+  display: table; margin: 0 0 5px; padding: 2px 7px; border-radius: 4px;
+  background: #40305f !important; color: #e6d9ff !important;
+  font-size: 11px; font-weight: 700; line-height: 1.4;
+}`);
 
         const render = (el: HTMLElement, original: string, result: Translation) => {
             if (!active || !el.isConnected || messageFromElement(el)?.content !== original) return;
