@@ -1,9 +1,23 @@
-import { definePlugin, watchElements, messageFromElement, managedStyle, native, onDomReady } from "@api";
+import { definePlugin, watchElements, messageFromElement, managedStyle, native, onDomReady, webpack, patcher, ui } from "@api";
 import { francAll } from "franc-min";
 
 const CONTENT = '[id^="message-content-"]';
 const BOX = ".vanta-auto-translation";
 type Translation = { text: string; from: string };
+
+// Mentions, custom emoji, links and code must be sent exactly as typed.
+const KEEP = /(```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|<[^>\s]+>|@everyone|@here)/g;
+
+async function translateOutgoing(text: string, lang: string) {
+    const parts = await Promise.all(text.split(KEEP).map(async (part, i) => {
+        if (i % 2 || !/\p{L}/u.test(part)) return part;
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(part.trim())}`;
+        const data = JSON.parse(await native.fetchText(url));
+        const out = data[0].map((p: any) => p?.[0] ?? "").join("");
+        return part.match(/^\s*/)![0] + out + part.match(/\s*$/)![0];
+    }));
+    return parts.join("");
+}
 
 // Skip clear English locally. Let Google identify short or uncertain messages.
 function isConfidentEnglish(text: string) {
@@ -17,10 +31,27 @@ function isConfidentEnglish(text: string) {
 
 export default definePlugin({
     name: "AutoTranslate",
-    description: "Automatically shows English translations below messages. Message text is sent to Google Translate to detect and translate its language.",
+    description: "Shows English translations below messages and can send yours in another language. Message text is sent to Google Translate to detect and translate its language.",
     authors: ["Vanta"], category: "Chat", needsWebpack: true,
     options: {
         showLanguage: { type: "boolean", default: true, label: "Show detected language" },
+        sendLanguage: { type: "select", default: "off", label: "Send messages in", options: [
+            { value: "off", label: "Off (send as typed)" },
+            { value: "es", label: "Spanish" },
+            { value: "fr", label: "French" },
+            { value: "de", label: "German" },
+            { value: "it", label: "Italian" },
+            { value: "pt", label: "Portuguese" },
+            { value: "nl", label: "Dutch" },
+            { value: "pl", label: "Polish" },
+            { value: "ru", label: "Russian" },
+            { value: "tr", label: "Turkish" },
+            { value: "ar", label: "Arabic" },
+            { value: "hi", label: "Hindi" },
+            { value: "ja", label: "Japanese" },
+            { value: "ko", label: "Korean" },
+            { value: "zh-CN", label: "Chinese (Simplified)" },
+        ] },
     },
     start() {
         let active = true;
@@ -39,6 +70,28 @@ export default definePlugin({
   background: #40305f !important; color: #e6d9ff !important;
   font-size: 11px; font-weight: 700; line-height: 1.4;
 }`);
+
+        // Translate what you send. A queue keeps messages in the order you sent them.
+        let queue: Promise<unknown> = Promise.resolve();
+        let unpatch: (() => void) | undefined;
+        void webpack.ready.then(async () => {
+            const actions = await webpack.waitFor(m => typeof m?.sendMessage === "function" && typeof m?.editMessage === "function", 30000);
+            if (!active || !actions) return;
+            unpatch = patcher.instead(actions, "sendMessage", (args: any[], original: any) => {
+                const lang = String(this.settings.sendLanguage);
+                const message = args[1];
+                const send = () => original(...args);
+                const translated = queue.then(async () => {
+                    if (lang !== "off" && message?.content) {
+                        try { message.content = await translateOutgoing(message.content, lang); }
+                        catch { ui.toast("Translation failed, sent as typed"); }
+                    }
+                });
+                const result = translated.then(send);
+                queue = result.catch(() => {});
+                return result;
+            });
+        });
 
         const render = (el: HTMLElement, original: string, result: Translation) => {
             if (!active || !el.isConnected || messageFromElement(el)?.content !== original) return;
@@ -103,6 +156,7 @@ export default definePlugin({
         });
         this.cleanup = () => {
             active = false;
+            unpatch?.();
             observer.disconnect();
             unwatch();
             pending.clear();
