@@ -1,8 +1,19 @@
 import { definePlugin, watchElements, messageFromElement, managedStyle, native, onDomReady } from "@api";
+import { francAll } from "franc-min";
 
 const CONTENT = '[id^="message-content-"]';
 const BOX = ".vanta-auto-translation";
 type Translation = { text: string; from: string };
+
+// Skip clear English locally. Let Google identify short or uncertain messages.
+function isConfidentEnglish(text: string) {
+    const plain = text.replace(/```[\s\S]*?```|`[^`\n]*`|https?:\/\/\S+|<[^>]+>/gi, " ").trim();
+    if (/^(hi|hello|hey|thanks|thank you|good morning|good night|how are you|yes|okay|ok)[\s!?.]*$/i.test(plain)) return true;
+    const letters = plain.match(/\p{L}/gu) ?? [];
+    if (letters.length < 18 || letters.some(letter => !/\p{Script=Latin}/u.test(letter))) return false;
+    const [first, second] = francAll(plain.slice(0, 1000), { minLength: 18 });
+    return first?.[0] === "eng" && (!second || first[1] - second[1] >= 0.12);
+}
 
 export default definePlugin({
     name: "AutoTranslate",
@@ -72,7 +83,7 @@ export default definePlugin({
             const old = el.nextElementSibling;
             if (old?.matches(BOX)) old.remove();
             const original = messageFromElement(el)?.content;
-            if (typeof original !== "string" || !/\p{L}/u.test(original)) return;
+            if (typeof original !== "string" || !/\p{L}/u.test(original) || isConfidentEnglish(original)) return;
             pending.set(el, original);
             void drain();
         };
