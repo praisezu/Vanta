@@ -1,8 +1,12 @@
-import { definePlugin, watchElements, messageFromElement, managedStyle, native, onDomReady, webpack, patcher, ui } from "@api";
+import { definePlugin, watchElements, messageFromElement, managedStyle, native, onDomReady, webpack, patcher, saveSettings, ui } from "@api";
 import { francAll } from "franc-min";
 
 const CONTENT = '[id^="message-content-"]';
 const BOX = ".vanta-auto-translation";
+const COMPOSER = '[class*="channelTextArea_"]';
+const ATTACH_WRAPPER = '[class*="attachWrapper_"]';
+const ATTACH_BUTTON = '[class*="attachButton_"], button[aria-label="Add Attachment"]';
+const LANGUAGE_PICKER = ".vanta-send-lang";
 type Translation = { text: string; from: string };
 
 // Mentions, custom emoji, links and code must be sent exactly as typed.
@@ -32,7 +36,7 @@ function isConfidentEnglish(text: string) {
 export default definePlugin({
     name: "AutoTranslate",
     description: "Shows English translations below messages and can send yours in another language. Message text is sent to Google Translate to detect and translate its language.",
-    authors: ["Vanta"], category: "Chat", needsWebpack: true,
+    authors: ["Vanta"], category: "Chat",
     options: {
         showLanguage: { type: "boolean", default: true, label: "Show detected language" },
         sendLanguage: { type: "select", default: "off", label: "Send messages in", options: [
@@ -53,13 +57,24 @@ export default definePlugin({
             { value: "zh-CN", label: "Chinese (Simplified)" },
         ] },
     },
+    onSettingChange(key: string) {
+        if (key !== "sendLanguage") return;
+        document.querySelectorAll<HTMLSelectElement>(LANGUAGE_PICKER).forEach(select => {
+            select.value = String(this.settings.sendLanguage);
+        });
+    },
     start() {
         let active = true;
         let running = false;
         const cache = new Map<string, Translation>();
         const pending = new Map<HTMLElement, string>();
         const style = managedStyle("vanta-auto-translate");
-        style.set(`.vanta-auto-translation {
+        style.set(`.vanta-send-lang {
+  flex: 0 0 auto; align-self: flex-start; height: 28px; margin: 8px 8px 0 0; max-width: 90px; cursor: pointer;
+  border: 1px solid #7659bc; border-radius: 6px; background: #211936; color: #f6f2ff; font-size: 12px;
+  color-scheme: dark;
+}
+.vanta-auto-translation {
   margin: 6px 0; padding: 8px 12px; border-radius: 8px;
   border: 1px solid #7659bc !important; border-left: 3px solid #ad91ff !important;
   background: #211936 !important; color: #f6f2ff !important;
@@ -91,6 +106,25 @@ export default definePlugin({
                 queue = result.catch(() => {});
                 return result;
             });
+        });
+
+        // Language picker next to the + in the message bar.
+        const unwatchBar = watchElements(`${COMPOSER} :is(${ATTACH_WRAPPER}, ${ATTACH_BUTTON})`, attachment => {
+            const anchor = attachment.closest(ATTACH_WRAPPER) ?? attachment;
+            if (!active || !anchor.isConnected || anchor.nextElementSibling?.matches(LANGUAGE_PICKER)) return;
+            const select = document.createElement("select");
+            select.className = "vanta-send-lang";
+            select.title = "Send messages in";
+            select.setAttribute("aria-label", "Send messages in");
+            for (const { value, label } of this.options.sendLanguage.options)
+                select.add(new Option(value === "off" ? "Off" : label, value));
+            select.value = String(this.settings.sendLanguage);
+            select.addEventListener("change", () => {
+                this.settings.sendLanguage = select.value;
+                saveSettings();
+                this.onSettingChange("sendLanguage");
+            });
+            anchor.after(select);
         });
 
         const render = (el: HTMLElement, original: string, result: Translation) => {
@@ -157,6 +191,8 @@ export default definePlugin({
         this.cleanup = () => {
             active = false;
             unpatch?.();
+            unwatchBar();
+            document.querySelectorAll(LANGUAGE_PICKER).forEach(el => el.remove());
             observer.disconnect();
             unwatch();
             pending.clear();
